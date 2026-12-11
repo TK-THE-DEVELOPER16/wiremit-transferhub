@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
+from fastapi.middleware.cors import CORSMiddleware
 
 import sqlite3
 
@@ -37,7 +38,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:60136",
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # The practical requires invalid input to return HTTP 400.
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
