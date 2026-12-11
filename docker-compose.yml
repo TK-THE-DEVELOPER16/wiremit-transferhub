@@ -1,0 +1,15 @@
+services:
+  api:
+    build:
+      context: ./backend
+    container_name: wiremit_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - wiremit_data:/app/data
+
+volumes:
+  wiremit_data:
