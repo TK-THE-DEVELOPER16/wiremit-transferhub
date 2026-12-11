@@ -115,3 +115,30 @@ def test_filter_customer_transfers_by_status(client):
         transfer["status"] == "PAID"
         for transfer in response.json()
     )
+    
+def test_reject_transfer_for_nonexistent_customer(client):
+    response = client.post("/transfers", json={
+        "customer_id": 9999,
+        "recipient_id": 1,
+        "amount": 100,
+    })
+
+    assert response.status_code == 400
+
+
+def test_reject_transfer_above_maximum_amount(client):
+    response = client.post("/transfers", json={
+        "customer_id": 1,
+        "recipient_id": 1,
+        "amount": 1001,
+    })
+
+    assert response.status_code == 400
+
+
+def test_cannot_cancel_transfer_twice(client):
+    first_response = client.patch("/transfers/2/cancel")
+    assert first_response.status_code == 200
+
+    second_response = client.patch("/transfers/2/cancel")
+    assert second_response.status_code == 409
